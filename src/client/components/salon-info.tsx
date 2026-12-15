@@ -1,5 +1,5 @@
 import salon from "../../salon.json";
-import { openingHoursText } from "../lib/opening-hours";
+import { displaySalonHours, openingHoursText } from "../lib/opening-hours";
 
 /**
  * The salon's about sentence and opening hours, small, at the bottom of every page customers see
@@ -11,7 +11,7 @@ export function SalonInfo() {
   return (
     <footer id="salon-info" className="border-t bg-background px-4 py-3 text-center text-sm text-muted-foreground">
       <p className="mx-auto max-w-md">{salon.about}</p>
-      <p className="mx-auto mt-1 max-w-md">Open: {openingHoursText(salon.opening_hours)}</p>
+      <p className="mx-auto mt-1 max-w-md">{displaySalonHours(openingHoursText(salon.opening_hours))}</p>
     </footer>
   );
 }

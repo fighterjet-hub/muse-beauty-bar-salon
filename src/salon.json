@@ -1,13 +1,13 @@
 {
-  "name": "Demo Nail Studio",
-  "about": "A friendly nail and spa studio. This is a demo: change the name and this sentence to your own salon.",
+  "name": "Muse Beauty Bar Salon",
+  "about": "Everyone is welcome at Muse, where we take care of every detail and respect your time. Settle in with a free drink while we do your nails in our warm, cozy salon.",
   "opening_hours": {
-    "Monday": "09:00-19:00",
-    "Tuesday": "09:00-19:00",
-    "Wednesday": "09:00-19:00",
-    "Thursday": "09:00-19:00",
-    "Friday": "09:00-20:00",
-    "Saturday": "09:00-17:00",
+    "Monday": "09:00-21:00",
+    "Tuesday": "09:00-21:00",
+    "Wednesday": "09:00-21:00",
+    "Thursday": "09:00-21:00",
+    "Friday": "09:00-21:00",
+    "Saturday": "09:00-21:00",
     "Sunday": "closed"
   }
 }

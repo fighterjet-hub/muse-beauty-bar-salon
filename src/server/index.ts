@@ -1,7 +1,18 @@
+import salon from "../salon.json";
+
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { initDB, query, get, getCreated, run } from "./db.js";
 import { findConflicts, describeConflicts, toMinutes, type Busy } from "./scheduling.js";
 import { requireOwner, login, logout, session, type AuthEnv } from "./auth.js";
+
+function withinHours(date: string, start: number, end: number) {
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+  const day = days[new Date(date + "T00:00:00Z").getUTCDay()];
+  const hours = salon.opening_hours[day];
+  if (!hours || hours === "closed") return false;
+  const [opens, closes] = hours.split("-").map(toMinutes);
+  return opens !== null && closes !== null && start >= opens && end <= closes;
+}
 
 type Env = AuthEnv;
 
@@ -480,6 +491,10 @@ app.openapi(createAppointment, async (c) => {
   }
   const endTime = addMinutes(startTime, totalDuration);
 
+  if (!withinHours(body.scheduled_date, start, start + totalDuration)) {
+    return c.json({ error: "Choose a time within salon opening hours." }, 400);
+  }
+
   // Nothing to contend for when the booking is unassigned.
   if (body.staff_id && !body.allow_conflict) {
     const conflicts = findConflicts(startTime, endTime, await busyFor(body.staff_id, body.scheduled_date));
@@ -588,6 +603,9 @@ app.openapi(updateAppointment, async (c) => {
     if (start === null || end === null) return c.json({ error: "Times must be HH:MM" }, 400);
     if (end <= start) return c.json({ error: "The appointment must end after it starts on the same day" }, 400);
 
+    if (status !== "cancelled" && !withinHours(date, start, end)) {
+      return c.json({ error: "Choose a time within salon opening hours." }, 400);
+    }
     if (status !== "cancelled" && staffId && !allow_conflict) {
       const conflicts = findConflicts(startTime, endTime, await busyFor(staffId, date, Number(id)));
       if (conflicts.length > 0) {
