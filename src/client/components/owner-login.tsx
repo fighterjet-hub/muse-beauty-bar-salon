@@ -29,8 +29,8 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
   return (
     <main className="flex flex-1 items-center justify-center bg-background p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-        <header className="rounded-lg bg-[#f4c384] px-4 py-5 text-center">
-          <div aria-hidden="true" className="mb-2 text-3xl leading-none">✦</div>
+        <header className="rounded-t-[130px] bg-sidebar-accent px-4 pt-6 pb-5 text-primary text-center">
+          <div aria-hidden="true" className="mb-2 text-3xl leading-none">❧</div>
           <h1 className="salon-name text-[2.1rem] leading-tight text-balance">{salon.name}</h1>
         </header>
         <a href="/book" className="block rounded-lg bg-primary p-3 text-center font-semibold text-white">Book an appointment</a>
