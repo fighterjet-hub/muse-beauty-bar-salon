@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openingHoursText } from "./opening-hours.ts";
+import { displaySalonHours, openingHoursText } from "./opening-hours.ts";
 
 test("opening hours: days in a row with the same hours are joined", () => {
   assert.equal(
@@ -10,4 +10,8 @@ test("opening hours: days in a row with the same hours are joined", () => {
   );
   assert.equal(openingHoursText({ Monday: "09:00-17:00", Tuesday: "closed", Wednesday: "09:00-17:00" }),
     "Mon 09:00-17:00 · Tue closed · Wed 09:00-17:00");
+});
+
+test("salon hours use AM and PM and keep the closed day", () => {
+  assert.equal(displaySalonHours("Mon–Sat 09:00-21:00 · Sun closed"), "Mon–Sat 9:00 AM to 9:00 PM · Sun closed");
 });

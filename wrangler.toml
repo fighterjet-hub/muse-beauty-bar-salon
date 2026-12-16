@@ -17,3 +17,6 @@ binding = "DB"
 database_name = "salon-booking-db"
 database_id = "2b7122ff-de8f-48d0-a877-f8c9fb88a86a"
 migrations_dir = "migrations"
+
+# Show the salon pages in pull requests without binding the live database.
+[previews]

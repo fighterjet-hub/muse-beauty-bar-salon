@@ -1,5 +1,4 @@
 import { useState } from "preact/hooks";
-import { Scissors } from "lucide-preact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,13 +29,11 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
   return (
     <main className="flex flex-1 items-center justify-center bg-background p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Scissors className="h-4 w-4" />
-          </div>
-          <h1 className="text-lg font-semibold">{salon.name}</h1>
-        </div>
-        <p className="text-sm text-muted-foreground">Owner sign-in</p>
+        <header className="rounded-lg bg-[#f4c384] px-4 py-5 text-center">
+          <div aria-hidden="true" className="mb-2 text-3xl leading-none">✦</div>
+          <h1 className="text-[2.1rem] leading-tight text-balance">{salon.name}</h1>
+        </header>
+        <h2 className="pt-2 text-xl font-medium">Owner sign-in</h2>
         {!passwordSet && (
           <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
             {SET_PASSWORD_MESSAGE}
