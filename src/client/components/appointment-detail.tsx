@@ -100,6 +100,7 @@ export function AppointmentDetail() {
                 <Label className="flex items-center gap-1.5 text-xs text-muted-foreground"><DollarSign className="h-3 w-3" /> Total</Label>
                 <p className="text-lg font-bold">${apt.total_price.toFixed(2)}</p>
               </div>
+              {apt.nail_color && <p className="break-words text-sm"><strong>Nail color</strong> {apt.nail_color}</p>}
               {apt.notes && (
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Notes</Label>

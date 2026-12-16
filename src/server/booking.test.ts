@@ -76,3 +76,27 @@ test("demo contact details are required, stay private and do not overwrite earli
   assert.equal(rows[1].client_phone, "555-0145");
   assert.notEqual(rows[0].client_id, rows[1].client_id);
 });
+
+test("preferred nail color appears on confirmation and the owner's calendar appointment", async t => {
+  const { guest, owner } = await startApp(t);
+  const shade = "Baby pink with glitter";
+  const result = await guest("POST", path, { ...request, nail_color: " " + shade + " " });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.nail_color, shade);
+  const calendar = await owner("GET", "/api/calendar?start=" + date + "&end=" + date);
+  const [visit] = calendar.body.appointments;
+  assert.equal(visit.identifier, result.body.ref);
+  assert.equal(visit.nail_color, shade);
+  const detail = await owner("GET", "/api/appointments/" + visit.id);
+  assert.equal(detail.body.appointment.nail_color, shade);
+});
+
+test("booking works with a blank or omitted color and rejects oversized input", async t => {
+  const { guest } = await startApp(t);
+  assert.equal((await guest("POST", path, { ...request, nail_color: "x".repeat(81) })).status, 400);
+  for (const details of [request, { ...request, time: "11:00", nail_color: "  " }]) {
+    const result = await guest("POST", path, details);
+    assert.equal(result.status, 201);
+    assert.equal(result.body.nail_color, "");
+  }
+});

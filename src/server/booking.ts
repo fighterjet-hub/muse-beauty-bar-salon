@@ -63,12 +63,13 @@ booking.get("/times", async c => {
 booking.post("/appointments", async c => {
   const input = selection.extend({
     time: z.string().regex(/^\d\d:\d\d$/),
+    nail_color: z.string().trim().max(80).default(""),
     name: z.string().trim().min(1).max(60),
     phone: z.string().regex(/^555[- ]?01[0-9]{2}$/).transform(value => "555-" + value.slice(-4)),
   }).strict()
     .safeParse(await c.req.json().catch(() => null));
   if (!input.success) return c.json({ error: "Check your service, date, time, test name and phone number." }, 400);
-  const { date, time, name, phone } = input.data;
+  const { date, time, name, phone, nail_color } = input.data;
   const { slots, item } = await availability(input.data);
   const conflict = { error: "That time is unavailable. Please choose another time." };
   if (!item || !slots.includes(time)) return c.json(conflict, 409);
@@ -80,18 +81,18 @@ booking.post("/appointments", async c => {
     db.prepare(`INSERT INTO clients(name,phone) SELECT ?,?
       WHERE NOT EXISTS (SELECT 1 FROM clients WHERE name=? AND phone=?)`).bind(name,phone,name,phone),
     db.prepare(`INSERT INTO appointments
-      (identifier,client_id,staff_id,scheduled_date,start_time,end_time,total_price,status)
+      (identifier,client_id,staff_id,scheduled_date,start_time,end_time,total_price,status,nail_color)
       SELECT ?, (SELECT id FROM clients WHERE name=? AND phone=? ORDER BY id LIMIT 1),
-        s.id, ?, ?, ?, ?, 'confirmed' FROM staff s
+        s.id, ?, ?, ?, ?, 'confirmed', ? FROM staff s
       WHERE s.active=1 AND EXISTS (SELECT 1 FROM services WHERE id=? AND active=1 AND price=? AND duration=?)
       AND NOT EXISTS (SELECT 1 FROM appointments WHERE staff_id=s.id AND scheduled_date=?
         AND status!='cancelled' AND substr('0'||start_time,-5) < ? AND substr('0'||end_time,-5) > ?)
       AND NOT EXISTS (SELECT 1 FROM blocked_slots WHERE staff_id=s.id AND blocked_date=?
         AND substr('0'||start_time,-5) < ? AND substr('0'||end_time,-5) > ?)
-      ORDER BY s.id LIMIT 1`).bind(ref,name,phone,date,time,end,item.price,item.id,item.price,item.duration,date,end,time,date,end,time),
+      ORDER BY s.id LIMIT 1`).bind(ref,name,phone,date,time,end,item.price,nail_color,item.id,item.price,item.duration,date,end,time,date,end,time),
     db.prepare(`INSERT INTO appointment_services(appointment_id,service_id,price,duration)
       SELECT id,?,?,? FROM appointments WHERE identifier=?`).bind(item.id,item.price,item.duration,ref),
   ]);
   if (!saved.meta.changes) return c.json(conflict, 409);
-  return c.json({ ref, date, time, end, service: item.name, price: item.price }, 201);
+  return c.json({ ref, date, time, end, nail_color, service: item.name, price: item.price }, 201);
 });
