@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startApp } from "./test-helpers.ts";
 
-test("Muse offers five services and closes at 9 PM on Saturday", async (t) => {
+test("Muse offers five services and respects weekend hours", async (t) => {
   const { db, owner } = await startApp(t);
   const menu = db.prepare("SELECT name, duration, price FROM services WHERE active = 1 ORDER BY name").all();
   assert.deepEqual(menu.map(({ name, duration, price }) => [name, duration, price]), [
@@ -19,5 +19,8 @@ test("Muse offers five services and closes at 9 PM on Saturday", async (t) => {
   const last = await book("2026-09-19", "20:30");
   assert.equal(last.status, 201);
   assert.equal((await owner("PUT", `/api/appointments/${last.body.appointment.id}`, { start_time: "20:45" })).status, 400);
-  assert.equal((await book("2026-09-20", "10:00")).status, 400);
+  assert.equal((await book("2026-09-20", "09:59")).status, 400);
+  assert.equal((await book("2026-09-20", "10:00")).status, 201);
+  assert.equal((await book("2026-09-20", "15:31")).status, 400);
+  assert.equal((await book("2026-09-20", "15:30")).status, 201);
 });
