@@ -1,6 +1,6 @@
 {
   "name": "Muse Beauty Bar Salon",
-  "about": "Everyone is welcome at Muse, where we take care of every detail and respect your time. Settle in with a free drink while we do your nails in our warm, cozy salon. We’re open Sundays from 10:00 AM to 4:00 PM.",
+  "about": "Everyone is welcome at Muse, where we take care of every detail and respect your time. Settle in with a free drink while we do your nails in our warm, cozy salon.",
   "opening_hours": {
     "Monday": "09:00-21:00",
     "Tuesday": "09:00-21:00",
@@ -8,6 +8,6 @@
     "Thursday": "09:00-21:00",
     "Friday": "09:00-21:00",
     "Saturday": "09:00-21:00",
-    "Sunday": "10:00-16:00"
+    "Sunday": "closed"
   }
 }

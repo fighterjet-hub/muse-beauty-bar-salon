@@ -1,7 +1,7 @@
 # Spec: Muse Beauty Bar Salon
 Who: Everyone is welcome.
 What: Personalize the salon app with a warm, cozy feel and five nail services.
-When: Monday through Saturday, 9:00 AM to 9:00 PM. Sunday, 10:00 AM to 4:00 PM.
+When: Monday through Saturday, 9:00 AM to 9:00 PM. Closed Sunday.
 Where: The existing salon app.
 Why: Guests want careful, efficient nail care in a relaxed space.
 How (done when):
