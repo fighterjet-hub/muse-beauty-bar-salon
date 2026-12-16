@@ -1,0 +1,1 @@
+ALTER TABLE appointments ADD COLUMN nail_color TEXT NOT NULL DEFAULT '';

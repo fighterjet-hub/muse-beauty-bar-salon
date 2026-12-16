@@ -118,6 +118,7 @@ const AppointmentSchema = z.object({
   start_time: z.string(),
   end_time: z.string(),
   total_price: z.number(),
+  nail_color: z.string().optional(),
   notes: z.string(),
   is_recurring: z.number().int(),
   recurrence_interval: z.string(),

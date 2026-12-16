@@ -3,7 +3,7 @@ import { CheckCircle2, Leaf } from "lucide-preact";
 import salon from "../../salon.json";
 
 type Service = { id: number; name: string; duration: number; price: number };
-type Receipt = { ref: string; date: string; time: string; end: string; service: string; price: number };
+type Receipt = { nail_color: string; ref: string; date: string; time: string; end: string; service: string; price: number };
 const money = (price: number) => price.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
 function display(time: string) {
   const [hour, minutes] = time.split(":");
@@ -66,10 +66,11 @@ export function Booking() {
     const fields = new FormData(form);
     const name = String(fields.get("name")).trim();
     const phone = String(fields.get("phone"));
+    const nail_color = String(fields.get("nail_color") ?? "").trim();
     if (saving || !time || !service) return;
     setSaving(true);
     try {
-      setReceipt(await api<Receipt>("appointments", { date, time, service: service.id, name, phone }));
+      setReceipt(await api<Receipt>("appointments", { date, time, service: service.id, name, phone, nail_color }));
       window.scrollTo(0, 0);
     } catch (e) {
       resetTime();
@@ -91,6 +92,7 @@ export function Booking() {
       <CheckCircle2 className="mx-auto text-primary" size={44}/>
       <h1 className="text-3xl">Appointment confirmed</h1>
       <p>{receipt.service} · {money(receipt.price)}</p>
+      {receipt.nail_color && <p className="break-words"><strong>Nail color</strong> {receipt.nail_color}</p>}
       <p>{day(receipt.date)}<br/>{display(receipt.time)} – {display(receipt.end)} Pacific time</p>
       <p>Demo booking reference<br/><strong>{receipt.ref}</strong></p>
       <a href="/book" className="inline-block py-3 underline">Book another appointment</a>
@@ -126,7 +128,7 @@ export function Booking() {
             onSubmit={e => { e.preventDefault(); void confirm(e.currentTarget); }}>
             <h2 className="text-2xl">3. Your details</h2>
             <p id="demo-details" className="mt-1 text-sm text-muted-foreground">
-              Use a made-up name and a test number from 555-0100 to 555-0199. Both fields are required.
+              Use a made-up name and a test number from 555-0100 to 555-0199. Name and phone number are required.
             </p>
             <div className="my-4 grid gap-4 sm:grid-cols-2">
               <label className="min-w-0 font-semibold" htmlFor="guest-name">Name
@@ -138,6 +140,14 @@ export function Booking() {
                 <input id="guest-phone" name="phone" type="tel" required placeholder="555-0123"
                   pattern="555(-| )?01[0-9]{2}" title="Use a test number like 555-0123." aria-describedby="demo-details"
                   className="mt-1 min-h-12 w-full rounded-lg border bg-white px-3 font-normal" />
+              </label>
+              <label className="min-w-0 font-semibold sm:col-span-2" htmlFor="nail-color">
+                Nail color (optional)
+                <input id="nail-color" name="nail_color" maxLength={80} placeholder="Baby pink with glitter"
+                  aria-describedby="color-help" className="mt-1 min-h-12 w-full rounded-lg border bg-white px-3 font-normal" />
+                <span id="color-help" className="mt-1 block text-sm font-normal text-muted-foreground">
+                  Undecided? Leave this blank and choose at the salon.
+                </span>
               </label>
             </div>
             <p className="font-semibold">{service.name} · {service.duration} min · {money(service.price)}</p>

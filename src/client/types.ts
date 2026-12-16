@@ -12,6 +12,7 @@ export interface Appointment {
   start_time: string;
   end_time: string;
   total_price: number;
+  nail_color?: string;
   notes: string;
   is_recurring: number;
   recurrence_interval: string;
