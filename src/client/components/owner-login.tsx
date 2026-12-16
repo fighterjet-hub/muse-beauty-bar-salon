@@ -33,6 +33,7 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
           <div aria-hidden="true" className="mb-2 text-3xl leading-none">✦</div>
           <h1 className="salon-name text-[2.1rem] leading-tight text-balance">{salon.name}</h1>
         </header>
+        <a href="/book" className="block rounded-lg bg-primary p-3 text-center font-semibold text-white">Book an appointment</a>
         <h2 className="pt-2 text-xl font-medium">Owner sign-in</h2>
         {!passwordSet && (
           <p role="alert" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">

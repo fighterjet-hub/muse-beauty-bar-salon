@@ -131,8 +131,17 @@ export function useAppState(isAgent: boolean, navigate: (to: string) => void): A
   }, [appointmentsPag.page, appointmentsSearch, appointmentsStatusFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    fetchCalendar(calendarDate).catch((err) => setError((err as Error).message));
-  }, [calendarDate]); // eslint-disable-line react-hooks/exhaustive-deps
+    const refresh = () => fetchCalendar(calendarDate).catch((err) => setError((err as Error).message));
+    refresh();
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(() => {
+      if (!document.hidden && window.location.pathname === "/calendar") refresh();
+    }, 30000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+    };
+  }, [calendarDate, fetchCalendar]);
 
   useEffect(() => {
     fetchClients(clientsPag, clientsSearch).catch((err) => setError((err as Error).message));
