@@ -62,11 +62,14 @@ export function Booking() {
     setError("");
   }
 
-  async function confirm() {
+  async function confirm(form: HTMLFormElement) {
+    const fields = new FormData(form);
+    const name = String(fields.get("name")).trim();
+    const phone = String(fields.get("phone"));
     if (saving || !time || !service) return;
     setSaving(true);
     try {
-      setReceipt(await api<Receipt>("appointments", { date, time, service: service.id }));
+      setReceipt(await api<Receipt>("appointments", { date, time, service: service.id, name, phone }));
       window.scrollTo(0, 0);
     } catch (e) {
       resetTime();
@@ -81,7 +84,7 @@ export function Booking() {
   const choice = "min-h-11 rounded-lg border border-input bg-white text-sm hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white";
   return <main className="mx-auto w-full max-w-5xl px-4 pb-8">
     <header className="flex items-center justify-between gap-3 py-5">
-      <a className="salon-name flex items-center gap-2 font-semibold" href="/"><Leaf className="text-primary" size={20}/>{salon.name}</a>
+      <a className="salon-name flex min-h-11 items-center gap-2 font-semibold" href="/"><Leaf className="text-primary" size={20}/>{salon.name}</a>
       <a className="shrink-0 py-3 text-sm underline" href="/">Owner sign-in</a>
     </header>
     {receipt ? <section role="status" className={card + " mx-auto max-w-md space-y-4 text-center"}>
@@ -119,14 +122,31 @@ export function Booking() {
               {slots.map(t => <button key={t} className={choice} aria-pressed={time === t}
                 onClick={() => { setTime(t); setError(""); }}>{display(t)}</button>)}
             </div>}
-          <div className="mt-6 border-t pt-5" aria-live="polite">
+          <form className="mt-6 border-t pt-5" autoComplete="off"
+            onSubmit={e => { e.preventDefault(); void confirm(e.currentTarget); }}>
+            <h2 className="text-2xl">3. Your details</h2>
+            <p id="demo-details" className="mt-1 text-sm text-muted-foreground">
+              Use a made-up name and a test number from 555-0100 to 555-0199. Both fields are required.
+            </p>
+            <div className="my-4 grid gap-4 sm:grid-cols-2">
+              <label className="min-w-0 font-semibold" htmlFor="guest-name">Name
+                <input id="guest-name" name="name" required maxLength={60} placeholder="Test Guest"
+                  pattern=".*\S.*" title="Enter a made-up name." aria-describedby="demo-details"
+                  className="mt-1 min-h-12 w-full rounded-lg border bg-white px-3 font-normal" />
+              </label>
+              <label className="min-w-0 font-semibold" htmlFor="guest-phone">Phone number
+                <input id="guest-phone" name="phone" type="tel" required placeholder="555-0123"
+                  pattern="555(-| )?01[0-9]{2}" title="Use a test number like 555-0123." aria-describedby="demo-details"
+                  className="mt-1 min-h-12 w-full rounded-lg border bg-white px-3 font-normal" />
+              </label>
+            </div>
             <p className="font-semibold">{service.name} · {service.duration} min · {money(service.price)}</p>
             {time && <p>{day(date)} at {display(time)} PT</p>}
-            <button disabled={!time || saving} onClick={confirm}
+            <button type="submit" disabled={!time || saving}
               className="mt-4 min-h-12 w-full rounded-lg bg-primary font-semibold text-white disabled:opacity-60">
               {saving ? "Confirming…" : "Confirm appointment"}
             </button>
-          </div>
+          </form>
         </section>
       </fieldset>}
     </>}
