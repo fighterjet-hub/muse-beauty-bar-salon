@@ -31,7 +31,7 @@ export function OwnerLogin({ passwordSet, onSignedIn }: { passwordSet: boolean; 
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border bg-card p-6 shadow-sm">
         <header className="rounded-lg bg-[#f4c384] px-4 py-5 text-center">
           <div aria-hidden="true" className="mb-2 text-3xl leading-none">✦</div>
-          <h1 className="text-[2.1rem] leading-tight text-balance">{salon.name}</h1>
+          <h1 className="salon-name text-[2.1rem] leading-tight text-balance">{salon.name}</h1>
         </header>
         <h2 className="pt-2 text-xl font-medium">Owner sign-in</h2>
         {!passwordSet && (
