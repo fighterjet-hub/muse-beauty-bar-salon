@@ -5,7 +5,7 @@ import { startApp } from "./test-helpers.ts";
 const date = "2099-01-05"; // Monday
 const path = "/api/public/appointments";
 const times = "/api/public/times?date=" + date + "&service=2";
-const request = { service: 2, date, time: "09:00" };
+const request = { name: "Test Guest", phone: "555-0123", service: 2, date, time: "09:00" };
 
 test("public booking confirms once for the last chair and appears in the private calendar", async t => {
   const { db, guest, owner } = await startApp(t);
@@ -27,6 +27,8 @@ test("public booking confirms once for the last chair and appears in the private
   const rows = (await owner("GET", calendar)).body.appointments;
   assert.equal(rows.length, 1);
   assert.equal(rows[0].identifier, receipt.ref);
+  assert.equal(rows[0].client_name, request.name);
+  assert.equal(rows[0].client_phone, request.phone);
   assert.equal(rows[0].status, "confirmed");
   assert.equal(rows[0].appointment_services[0].service_name, "Classic Manicure");
 });
@@ -57,4 +59,20 @@ test("after closing Pacific time, tomorrow is bookable and today has no remainin
 test("a preview without a database explains where to try booking", async t => {
   const { guest } = await startApp(t, { DB: undefined });
   assert.equal((await guest("GET", "/api/public/services")).status, 503);
+});
+
+test("demo contact details are required, stay private and do not overwrite earlier guests", async t => {
+  const { guest, owner } = await startApp(t);
+  for (const patch of [{ name: " " }, { phone: "" }, { phone: "invalid" }, { name: undefined }, { phone: undefined }]) {
+    assert.equal((await guest("POST", path, { ...request, ...patch })).status, 400);
+  }
+  for (const details of [request, { ...request, time: "11:00", phone: "5550145" }]) {
+    const result = await guest("POST", path, details);
+    assert.equal(result.status, 201);
+    assert.doesNotMatch(JSON.stringify(result.body), /Test Guest|555-01|5550145/);
+  }
+  const rows = (await owner("GET", "/api/calendar?start=" + date + "&end=" + date)).body.appointments;
+  assert.equal(rows[0].client_phone, "555-0123");
+  assert.equal(rows[1].client_phone, "555-0145");
+  assert.notEqual(rows[0].client_id, rows[1].client_id);
 });
