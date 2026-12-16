@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { CheckCircle2, Sparkle } from "lucide-preact";
+import { CheckCircle2, Leaf } from "lucide-preact";
 import salon from "../../salon.json";
 
 type Service = { id: number; name: string; duration: number; price: number };
@@ -81,7 +81,7 @@ export function Booking() {
   const choice = "min-h-11 rounded-lg border border-input bg-white text-sm hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white";
   return <main className="mx-auto w-full max-w-5xl px-4 pb-8">
     <header className="flex items-center justify-between gap-3 py-5">
-      <a className="salon-name flex items-center gap-2 font-semibold" href="/"><Sparkle size={20}/>{salon.name}</a>
+      <a className="salon-name flex items-center gap-2 font-semibold" href="/"><Leaf className="text-primary" size={20}/>{salon.name}</a>
       <a className="shrink-0 py-3 text-sm underline" href="/">Owner sign-in</a>
     </header>
     {receipt ? <section role="status" className={card + " mx-auto max-w-md space-y-4 text-center"}>
